@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوابة معرض إنجازات التدريب الميداني · قسم العلوم الاجتماعية</title>
+<script>/* the portal is the home page: personal links (?lead= ?acad= ?admin= ?me=) and book page links (#s=) open the exhibition book */
+(function(){try{var q=new URLSearchParams(location.search);if(q.has('lead')||q.has('acad')||q.has('admin')||/^#s=/.test(location.hash))location.replace('book.html'+location.search+location.hash)}catch(e){}})();</script>
+<meta name="description" content="معرض افتراضي يوثّق أنشطة طالبات التدريب الميداني في مؤسساتهن، وكلمات المشرفات الميدانيات — قسم العلوم الاجتماعية، جامعة قطر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --maroon:#7E1532; --maroon-2:#9E2543; --gold:#B8933F; --gold-soft:#E4D5B0;
+  --ink:#191417; --muted:#6A5F63; --paper:#F7F3EC; --line:#E0D7CB; --card:#FFFDFA;
+  --danger:#A52A21;
+  --display:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif;
+  --body:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --quote:'Amiri',Georgia,serif;
+  --wrap:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.8 var(--body);overflow-x:hidden}
+img{max-width:100%;display:block}
+.wrap{width:min(var(--wrap),100% - 40px);margin-inline:auto}
+section{padding:clamp(56px,7vw,96px) 0}
+.eyebrow{font:500 11.5px var(--display);letter-spacing:1.4px;color:var(--gold);margin-bottom:10px}
+h2{font:600 clamp(26px,3.4vw,38px)/1.35 var(--display);margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--muted);max-width:62ch;margin:0 0 34px;font-size:15.5px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:13px 24px;font:700 15px var(--body);background:var(--maroon);color:#fff;text-decoration:none;cursor:pointer;transition:.18s}
+.btn:hover{background:var(--maroon-2)}
+.btn.line{background:transparent;color:var(--maroon);box-shadow:inset 0 0 0 1.6px var(--maroon)}
+.btn.line:hover{background:#F3E9EC}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== هيرو ===== */
+.hero{position:relative;background:linear-gradient(135deg,#5E1030,#20080F 62%,#140810);color:#fff;overflow:hidden;padding:clamp(78px,10vw,130px) 0 0}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 78% 18%,rgba(184,147,63,.20),transparent 58%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hero .eyebrow{color:var(--gold-soft)}
+.hero .season{margin:-4px 0 18px;font:700 clamp(26px,3.6vw,38px)/1.2 var(--display);color:var(--gold-soft);letter-spacing:.5px;animation:hlUp .9s cubic-bezier(.2,.7,.2,1) .06s both}
+.hero h1{font:600 clamp(32px,5.4vw,60px)/1.26 var(--display);margin:0 0 18px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--gold-soft)}
+.hero p{color:#E4D9DD;max-width:60ch;margin:0 0 30px;font-size:16.5px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .btn.line{color:#fff;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.42)}
+.hero .btn.line:hover{background:rgba(255,255,255,.1)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:clamp(42px,6vw,66px);border-top:1px solid rgba(255,255,255,.16);padding:30px 0 34px}
+.stats .s b{font:600 clamp(26px,3.6vw,38px) var(--display);display:block;color:#fff;font-variant-numeric:tabular-nums}
+.stats .s span{font-size:13px;color:#C6B5BB}
+.scrollhint{text-align:center;padding-bottom:26px;font-size:12.5px;color:#A9959C;display:flex;flex-direction:column;align-items:center;gap:6px}
+.scrollhint svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;animation:bob 2.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+
+/* ===== بطاقات عامة ===== */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:24px;display:flex;flex-direction:column;gap:9px;transition:.18s}
+.card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.card .ic{width:42px;height:42px;border-radius:3px;background:#F3E9EC;display:grid;place-items:center;margin-bottom:5px}
+.card .ic svg{width:21px;height:21px;fill:none;stroke:var(--maroon);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font:600 17px var(--display);margin:0}
+.card p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.75}
+.card a.go{margin-top:auto;padding-top:12px;color:var(--maroon);font:600 14px var(--body);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.card a.go:hover{color:var(--maroon-2)}
+.card a.go svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== أجنحة ===== */
+.booths{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.booth{position:relative;aspect-ratio:3/4;border-radius:3px;overflow:hidden;background:linear-gradient(135deg,#8E2347,#3B0A1C);text-decoration:none;color:#fff;display:block}
+.booth img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.booth:hover img{transform:scale(1.045)}
+.booth .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,8,10,0) 26%,rgba(12,8,10,.72) 60%,rgba(12,8,10,.95) 100%)}
+.booth .tag{position:absolute;top:14px;right:14px;font:500 11px var(--display);border:1.4px solid rgba(255,255,255,.34);background:rgba(255,255,255,.14);border-radius:20px;padding:5px 12px;backdrop-filter:blur(4px)}
+.booth .bt{position:absolute;right:18px;left:18px;bottom:18px}
+.booth .rule{width:48px;height:3px;background:var(--gold);margin-bottom:10px}
+.booth h3{font:600 19px/1.35 var(--display);margin:0}
+.booth p{margin:7px 0 0;font-size:13px;color:#EADFE3}
+.booth .cs{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+.booth .cs i{font-style:normal;font:500 11px var(--body);color:#E9D9B4;background:rgba(201,169,106,.2);border:1px solid rgba(201,169,106,.55);border-radius:18px;padding:3px 10px}
+
+/* ===== دليل المؤسسات ===== */
+.orgs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:30px}
+.org{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:17px 18px;border-top:2px solid var(--gold)}
+.org b{font:600 14.5px/1.45 var(--display);display:block}
+.org span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.org .mini{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.org .mini i{font-style:normal;font-size:11px;color:var(--maroon);background:#F3E9EC;border-radius:2px;padding:2px 7px}
+
+/* ===== أدوات ===== */
+.tool ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.tool li{font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.tool li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:8px;flex:none}
+.band{margin-top:28px;background:linear-gradient(120deg,#7E1532,#4A0C20);color:#fff;border-radius:4px;padding:30px 34px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.band h3{font:600 20px var(--display);margin:0 0 4px}
+.band p{margin:0;color:#E4D9DD;font-size:14.5px}
+.band .btn{background:var(--gold-soft);color:#4A3A12;margin-inline-start:auto}
+.band .btn:hover{background:#EFE3C6}
+
+/* ===== كلمات ===== */
+.words{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.word{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:3px;padding:24px}
+.word p{font:400 17px/1.95 var(--quote);margin:0 0 16px}
+.word b{font:600 14.5px var(--display);display:block}
+.word span{font-size:12.5px;color:var(--muted)}
+.feature{margin-top:20px;background:linear-gradient(120deg,#20080F,#3B0A1C);color:#fff;border-radius:4px;padding:clamp(28px,4vw,46px);text-align:center}
+.feature .q{font:400 clamp(19px,2.5vw,27px)/1.9 var(--quote);max-width:66ch;margin:0 auto 18px}
+.feature b{font:600 16px var(--display);display:block}
+.feature span{font-size:13px;color:#C6B5BB}
+
+/* ===== تواصل ===== */
+.contact{display:grid;grid-template-columns:1fr 1.25fr;gap:34px;align-items:start}
+.visitcard{background:linear-gradient(135deg,#5E1030,#20080F);color:#fff;border-radius:4px;padding:30px;position:sticky;top:24px}
+.visitcard .badge{display:inline-block;font:500 11.5px var(--display);border:1.4px solid rgba(255,255,255,.34);background:rgba(255,255,255,.13);border-radius:20px;padding:5px 13px;margin-bottom:16px}
+.visitcard h3{font:600 22px/1.4 var(--display);margin:0 0 10px}
+.visitcard p{color:#E4D9DD;font-size:14.5px;margin:0 0 20px}
+.visitcard .btn{background:var(--gold-soft);color:#4A3A12}
+.form{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:28px}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.f label{font:600 13px var(--body)}
+.f input,.f select,.f textarea{font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:3px;padding:11px 13px;background:#fff;color:var(--ink);width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--maroon);outline-offset:1px;border-color:transparent}
+.f textarea{min-height:110px;resize:vertical}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.priv{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.7}
+
+footer{background:#20080F;color:#C6B5BB;padding:40px 0;font-size:13.5px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer b{color:#fff;font:600 15px var(--display);display:block;margin-bottom:5px}
+footer a{color:var(--gold-soft);text-decoration:none}
+footer .sp{margin-inline-start:auto}
+
+.toast{position:fixed;inset-block-start:20px;inset-inline-start:50%;transform:translateX(50%);background:var(--card);border-inline-start:4px solid var(--maroon);box-shadow:0 12px 34px rgba(0,0,0,.26);border-radius:3px;padding:12px 18px;font-weight:700;z-index:99;display:none}
+.toast.err{border-color:var(--danger)}
+.ph{color:var(--muted);font-size:14px;background:var(--card);border:1px dashed var(--line);border-radius:3px;padding:26px;text-align:center}
+
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.scrollhint svg{animation:none}html{scroll-behavior:auto}}
+
+@media (max-width:960px){
+  .g3,.booths,.words{grid-template-columns:repeat(2,1fr)}
+  .orgs{grid-template-columns:repeat(2,1fr)}
+  .contact{grid-template-columns:1fr}
+  .visitcard{position:static}
+}
+@media (max-width:620px){
+  .wrap{width:min(var(--wrap),100% - 32px)}
+  .g3,.g2,.booths,.words,.orgs,.f2{grid-template-columns:1fr}
+  .howto ol{padding-inline-start:20px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:20px 14px}
+  .btn{padding:13px 20px}
+  .band .btn{margin-inline-start:0}
+}
+.howto ol{margin:10px 0 0;padding-inline-start:22px;display:grid;gap:9px;line-height:1.85;font-size:15.5px}
+.howto h3{margin:0}
+[hidden]{display:none!important}
+
+/* hero-layers: layered depth (pattern · ornament · glow · grain) */
+.hero-layers{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hero-layers i{position:absolute;display:block}
+.hl-pat{inset:-40px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%20viewBox%3D%220%200%2096%2096%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23D9B86A%22%20stroke-width%3D%221%22%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%2240%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%2240%22%20height%3D%2240%22%20transform%3D%22rotate(45%2048%2048)%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M0%2048h20M76%2048h20M48%200v20M48%2076v20%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0/96px 96px;opacity:.075;-webkit-mask-image:linear-gradient(100deg,transparent 18%,#000 75%);mask-image:linear-gradient(100deg,transparent 18%,#000 75%);transform:translate3d(0,var(--py,0),0)}
+.hl-ring{width:min(620px,92vw);aspect-ratio:1;left:-150px;top:-90px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20400%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23D9B86A%22%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%22196%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%22160%22%20stroke-width%3D%22.6%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%22120%22%20stroke-width%3D%22.8%22%2F%3E%3Crect%20x%3D%22115%22%20y%3D%22115%22%20width%3D%22170%22%20height%3D%22170%22%20stroke-width%3D%22.7%22%2F%3E%3Crect%20x%3D%22115%22%20y%3D%22115%22%20width%3D%22170%22%20height%3D%22170%22%20stroke-width%3D%22.7%22%20transform%3D%22rotate(45%20200%20200)%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%2260%22%20stroke-width%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;opacity:.22;animation:hlSpin 140s linear infinite}
+.hl-glow{border-radius:50%;filter:blur(70px)}
+.hl-g1{width:420px;height:420px;left:8%;top:30%;background:rgba(184,147,63,.22);transform:translate3d(var(--mx,0),calc(var(--my,0) + var(--py2,0)),0)}
+.hl-g2{width:360px;height:360px;right:-80px;top:-120px;background:rgba(156,34,71,.45)}
+.hl-line{left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(217,184,106,.55),transparent)}
+.hl-grain{inset:0;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E")}
+@keyframes hlSpin{to{transform:rotate(360deg)}}
+.hero h1,.hero p,.hero .cta{animation:hlUp .9s cubic-bezier(.2,.7,.2,1) both}
+.hero p{animation-delay:.12s}.hero .cta{animation-delay:.24s}
+@keyframes hlUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:700px){.hl-ring{left:-220px;top:-140px;opacity:.16}.hl-g1{display:none}}
+@media (prefers-reduced-motion:reduce){.hl-ring,.hero h1,.hero p,.hero .cta{animation:none}.hl-pat,.hl-g1{transform:none}}
+
+/* cas-lockup: QU + College of Arts and Sciences, as on the poster */
+.cas-lockup{display:inline-flex;flex-direction:column;align-items:flex-end;gap:7px;background:#fff;border-radius:16px;padding:14px 20px 13px;margin:0 0 26px;box-shadow:0 10px 30px rgba(0,0,0,.28);animation:hlUp .9s cubic-bezier(.2,.7,.2,1) both}
+.cas-lockup img{display:block;width:clamp(170px,26vw,250px);height:auto}
+.cas-lockup hr{width:100%;border:0;border-top:1.5px solid #8A1538;margin:2px 0 1px}
+.cas-lockup b{font:700 clamp(14px,1.7vw,17px)/1.2 var(--display);color:#8A1538}
+.cas-lockup small{font:600 clamp(8.5px,1vw,10.5px)/1 "IBM Plex Sans Arabic",system-ui,sans-serif;letter-spacing:.06em;color:#8A1538}
+.foot-logo{display:inline-block;background:#fff;border-radius:10px;padding:8px 12px;margin-bottom:10px}.foot-logo img{display:block;width:150px;height:auto}
+@media (prefers-reduced-motion:reduce){.cas-lockup{animation:none}}
+/* lead words: head of department and coordinator, at the start of the site */
+#leadWords{background:#fff;padding-bottom:clamp(40px,5vw,70px)}
+.lw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.lw{position:relative;background:linear-gradient(180deg,#FBF7F1,#fff);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:4px;padding:28px 26px 24px;display:flex;flex-direction:column;gap:14px}
+.lw .kind{font:600 11.5px var(--display);letter-spacing:1px;color:var(--gold)}
+.lw .who b{display:block;font:700 19px/1.35 var(--display);color:var(--maroon)}
+.lw .who span{font-size:13.5px;color:var(--muted)}
+.lw .q{margin:0;font:400 17px/2 "Amiri",serif;color:#2B1B20;white-space:pre-line;max-height:12em;overflow:hidden;position:relative}
+.lw .q.open{max-height:none}
+.lw .q:not(.open)::after{content:"";position:absolute;inset:auto 0 0 0;height:3.2em;background:linear-gradient(transparent,#fdfaf6)}
+.lw .more{align-self:flex-start;background:none;border:0;color:var(--maroon);font:600 13.5px var(--display);cursor:pointer;padding:0}
+.lw audio{width:100%}
+.lw .wait{margin:0;padding:26px 0;color:var(--muted);font:500 15px var(--display);border-block:1px dashed var(--line);text-align:center}
+.lw video{width:100%;max-height:420px;border-radius:6px;background:#000}
+.lw .mark{position:absolute;top:14px;left:18px;font:700 64px/1 "Amiri",serif;color:rgba(184,147,63,.25)}
+.hero .hw-link{flex-basis:100%;align-self:flex-start;width:max-content;margin-top:6px;padding:2px 0 7px;font:400 clamp(19px,2.2vw,23px)/1.5 "Amiri",serif;color:#E9CF8E;text-decoration:none;background:linear-gradient(90deg,#B8933F,#E9CF8E) no-repeat right bottom/40% 1.5px;transition:background-size .45s ease,color .2s}
+.hero .hw-link:hover,.hero .hw-link:focus-visible{color:#fff;background-size:100% 1.5px;outline:none}
+/* gentle motion: a soft light passes over the words and the gold line breathes */
+.hero .hw-link{background-image:linear-gradient(90deg,#B8933F,#E9CF8E),linear-gradient(100deg,#E9CF8E 0%,#E9CF8E 40%,#FFF6DC 50%,#E9CF8E 60%,#E9CF8E 100%);background-repeat:no-repeat;background-position:right bottom,0 0;background-size:40% 1.5px,250% 100%;-webkit-background-clip:border-box,text;background-clip:border-box,text;color:transparent;animation:hwGlow 4.5s ease-in-out 1.2s infinite,hwLine 4.5s ease-in-out 1.2s infinite}
+.hero .hw-link:hover,.hero .hw-link:focus-visible{color:#fff;-webkit-background-clip:border-box,border-box;background-clip:border-box,border-box;background-image:linear-gradient(90deg,#B8933F,#E9CF8E);background-size:100% 1.5px;animation:none}
+@keyframes hwGlow{0%,100%{background-position:right bottom,100% 0}50%{background-position:right bottom,0 0}}
+@keyframes hwLine{0%,100%{background-size:40% 1.5px,250% 100%}50%{background-size:85% 1.5px,250% 100%}}
+@media (prefers-reduced-motion:reduce){.hero .hw-link{animation-duration:7s,7s}}
+#leadWords,#headWord,#coordWord{scroll-margin-top:16px}
+#leadWords .lw-grid,#coordWord .lw-grid{max-width:880px;margin-inline:auto}
+#coordWord{background:linear-gradient(180deg,#FBF7F1,#fff)}
+/* hw-anim: the head of department name is written in word by word, then a gold line draws under it and a light passes over it */
+#headWord .who b{position:relative;display:table;margin-bottom:8px;overflow:hidden}
+#headWord .who b i.hwc{display:inline-block;font-style:normal;opacity:0;transform:translateY(10px);filter:blur(4px)}
+#headWord .who b i.hwc+i.hwc{margin-inline-start:.3em}
+#headWord.hw-in .who b i.hwc{animation:hwChar .6s cubic-bezier(.2,.8,.2,1) forwards}
+#headWord .who b::after{content:"";position:absolute;right:0;bottom:0;height:2.5px;width:0;background:linear-gradient(270deg,#B8933F,rgba(184,147,63,0));transition:width 1.1s cubic-bezier(.3,.7,.2,1) 1s}
+#headWord.hw-in .who b::after{width:100%}
+#headWord .who b::before{content:"";position:absolute;top:0;bottom:0;width:40%;right:-45%;background:linear-gradient(90deg,transparent,rgba(255,244,214,.85),transparent);pointer-events:none}
+#headWord.hw-in .who b::before{animation:hwShine 1.4s ease-in-out 1.7s 2}
+@keyframes hwChar{to{opacity:1;transform:none;filter:none}}
+@keyframes hwShine{from{right:-45%}to{right:110%}}
+@media (prefers-reduced-motion:reduce){#headWord .who b i.hwc{opacity:1;transform:none;filter:none;animation:none!important}#headWord .who b::before{display:none}#headWord .who b::after{width:100%;transition:none}}
+/* ios-no-zoom: iPhone Safari zooms into fields under 16px */
+@supports (-webkit-touch-callout:none){input,textarea,select{font-size:16px!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ الهيرو ============ -->
+<header class="hero">
+  <div class="hero-layers" aria-hidden="true"><i class="hl-pat"></i><i class="hl-ring"></i><i class="hl-glow hl-g1"></i><i class="hl-glow hl-g2"></i><i class="hl-grain"></i><i class="hl-line"></i></div>
+  <div class="wrap">
+    <div class="cas-lockup" role="img" aria-label="جامعة قطر · كلية الآداب والعلوم"><img src="qu-logo.png" alt="" width="900" height="202"><hr><b>كلية الآداب والعلوم</b><small>COLLEGE OF ARTS AND SCIENCES</small></div>
+    <div class="eyebrow">قسم العلوم الاجتماعية · كلية الآداب والعلوم</div>
+    <h1>معرض إنجازات <em>التدريب الميداني</em></h1>
+    <div class="season">خريف ٢٠٢٦</div>
+    <p>معرض افتراضي يوثّق ما نفّذته طالبات التدريب الميداني من برامج وقائية وعلاجية وتنموية في مؤسساتهن التدريبية.</p>
+    <div class="cta">
+      <a class="btn" href="book.html">برنامج الخدمة الاجتماعية</a>
+      <a class="btn line" href="hall.html">برنامج علم النفس</a>
+      <a class="hw-link" id="btnHeadWord" href="#headWord">كلمة رئيس قسم العلوم الاجتماعية</a>
+    </div>
+    <div class="stats">
+      <div class="s"><b id="stOrgs">—</b><span>مؤسسة تدريبية</span></div>
+      <div class="s"><b id="stStudents">—</b><span>طالبة متدرِّبة</span></div>
+      <div class="s"><b id="stWords">—</b><span>كلمة مشرفة</span></div>
+    </div>
+    <div class="scrollhint"><span>مرّر للاستكشاف</span><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+  </div>
+</header>
+
+<!-- ============ كلمة رئيس القسم ============ -->
+<section id="leadWords">
+  <div class="wrap rv">
+    <div class="eyebrow">كلمة الافتتاح</div>
+    <h2>كلمة رئيس القسم</h2>
+    <div class="lw-grid" id="lwGrid"><article class="lw soon" id="headWord"><div class="kind">كلمة</div><p class="wait">تُنشر الكلمة قريباً</p><div class="who"><b>د. محمد فرج رحيل</b><span>رئيس قسم العلوم الاجتماعية · جامعة قطر</span></div></article></div>
+  </div>
+</section>
+
+<!-- ============ أقسام المعرض ============ -->
+<section id="sections" hidden>
+  <div class="wrap rv">
+    <div class="eyebrow">طريقة المشاركة</div>
+    <h2>كيف تُرفع المشاركات</h2>
+    <p class="lede">الرفع في المعرض متاح <b>للمشرفين الأكاديميين والميدانيين فقط</b>، وتُراجع منسقة المعرض كل مشاركة قبل نشرها.</p>
+    <div class="grid g2 howto">
+      <div class="card"><h3>للطالبات</h3>
+        <ol>
+          <li>لا ترفع الطالبات في المعرض مباشرة.</li>
+          <li>يختار المشرف الأكاديمي الأنشطة المميزة ويرفعها بعد موافقة الطالبة على نشر اسمها.</li>
+          <li>صور الأنشطة تُظهر الأدوات والمكان فقط؛ لا وجوه ولا أسماء ولا ما يدل على حالة فردية.</li>
+          <li>كلمة الطالبات للمؤسسة (مكتوبة) تُرسل إلى المشرف الأكاديمي.</li>
+        </ol></div>
+      <div class="card"><h3>للمشرفين الأكاديميين والميدانيين</h3>
+        <ol>
+          <li><b>المشرف الأكاديمي:</b> افتح رابطك الخاص الذي أرسلته منسقة المعرض، واضغط «مبادرة جديدة».</li>
+          <li>اختر المؤسسة والنوع، واكتب العنوان والهدف ودور الطالبة، واسم الطالبة بالأحرف الأولى.</li>
+          <li>أضف حتى ٤ صور بلا وجوه ولا أسماء، وأكّد الضوابط، ثم «إرسال للمراجعة».</li>
+          <li><b>المشرف الميداني:</b> من صفحة مؤسسته في المعرض يضغط «أضف الكلمة»، ويدخل رمز المؤسسة، ويختار الموافقة على الظهور.</li>
+          <li>تُراجع منسقة المعرض كل مبادرة وكلمة، وتظهر في المعرض بعد اعتمادها.</li>
+        </ol>
+        <a class="btn" href="book.html" style="margin-top:14px">افتح المعرض</a></div>
+    </div>
+    <div class="grid g3" hidden>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 5.5v8a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V16H5.5A2.5 2.5 0 0 1 3 13.5v-8A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5z"/><path d="M9.3 7.4v3.3M14.7 7.4v3.3"/></svg></span>
+        <h3>منصة الافتتاح</h3><p>كلمة رئيس القسم على شاشة كبيرة في صدر القاعة، نصًا أو تسجيلًا مرئيًا.</p>
+        <a class="go" href="hall.html#stage">إلى المنصة <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M16.5 3h-11A2.5 2.5 0 0 0 3 5.5v6A2.5 2.5 0 0 0 5.5 14H6v3.2L9.8 14h6.7A2.5 2.5 0 0 0 19 11.5v-6A2.5 2.5 0 0 0 16.5 3z"/><path d="M19.5 8.4A2.5 2.5 0 0 1 21 10.7v5.8a2.5 2.5 0 0 1-2.5 2.5H18v2.6L14.8 19h-2.3"/></svg></span>
+        <h3>كلمات المشرفات الميدانيات</h3><p>لوحة مؤطّرة لكل مؤسسة في رواق المدخل، تحمل كلمة مشرفتها الميدانية باسمها وصفتها.</p>
+        <a class="go" href="hall.html#mentors">إلى اللوحات <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 17h18M8 21h8M12 17v4"/></svg></span>
+        <h3>أجنحة المؤسسات</h3><p>جناح لكل مؤسسة ببوستر أعمالها وقائمة أنشطتها مصنّفة: وقائي وعلاجي وتنموي.</p>
+        <a class="go" href="hall.html#booths">إلى الأجنحة <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.2M8.6 21.2h6.8"/></svg></span>
+        <h3>دفتر الزوار</h3><p>كلمة مكتوبة أو مسجَّلة صوتيًا على أي جناح، بلا تسجيل دخول ولا بيانات شخصية.</p>
+        <a class="go" href="hall.html#booths">اترك كلمة <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg></span>
+        <h3>الجولة التلقائية</h3><p>تلفّ بالزائر على كل لوحة وجناح ومنصة، وتفتح محتوى كل قسم دون أن يلمس شيئًا.</p>
+        <a class="go" href="hall.html?tour=1">ابدأ الجولة <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+        <h3>أضف جناحك</h3><p>للطالبة أن ترفع بوسترها أو فيديوها ووصف رحلتها وأبرز أنشطتها وكلمتها للمؤسسة.</p>
+        <a class="go" href="hall.html?add=1">إضافة جناح <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ الأجنحة ============ -->
+<section id="booths" style="background:#fff" hidden>
+  <div class="wrap rv">
+    <div class="eyebrow">أجنحة المؤسسات</div>
+    <h2>ما أنجزته الطالبات في الميدان</h2>
+    <p class="lede">كل جناح يحمل إنتاج مؤسسة تدريبية واحدة: صور الأنشطة، وقائمتها مصنّفة حسب نوع التدخل المهني.</p>
+    <div class="booths" id="boothGrid"><div class="ph">جارٍ تحميل الأجنحة…</div></div>
+    <div style="margin-top:26px"><a class="btn line" href="hall.html#booths">تصفّح كل الأجنحة في القاعة</a></div>
+  </div>
+</section>
+
+<!-- ============ دليل المؤسسات ============ -->
+<section id="orgs">
+  <div class="wrap rv">
+    <div class="eyebrow">دليل المؤسسات التدريبية</div>
+    <h2>شركاؤنا في الميدان</h2>
+    <p class="lede">المؤسسات التي احتضنت طالبات التدريب الميداني هذا الفصل.</p>
+    <div class="orgs" id="orgGrid"><div class="ph">جارٍ التحميل…</div></div>
+  </div>
+</section>
+
+<!-- ============ الأدوات ============ -->
+<section id="tools" style="background:#fff" hidden>
+  <div class="wrap rv">
+    <div class="eyebrow">أدوات المعرض</div>
+    <h2>كيف يعمل المعرض</h2>
+    <p class="lede">بُني المعرض ليُفتح برابط واحد من أي جهاز، بلا تثبيت تطبيق ولا إنشاء حساب.</p>
+    <div class="grid g2">
+      <div class="card tool"><h3>القاعة</h3><p>قاعة عرض حقيقية يتجوّل فيها الزائر بين الأجنحة.</p>
+        <ul><li>تجوّل حر بالسحب والمشي</li><li>جولة تلقائية تمرّ على كل الأقسام</li><li>تعمل على الجوال والحاسب بلا تثبيت</li></ul></div>
+      <div class="card tool"><h3>دفتر الزوار</h3><p>قناة مفتوحة لكلمات الزوار على كل جناح.</p>
+        <ul><li>تعليق مكتوب</li><li>تعليق صوتي يُسجَّل من المتصفح</li><li>إشراف أكاديمي على كل ما يُنشر</li></ul></div>
+      <div class="card tool"><h3>أجنحة الطالبات</h3><p>تبنيها الطالبة بنفسها في دقائق.</p>
+        <ul><li>بوستر أو فيديو من إنتاجها</li><li>أبرز الأنشطة مصنّفة مهنيًا</li><li>كلمة موجَّهة للمؤسسة ومشرفتها</li></ul></div>
+      <div class="card tool"><h3>لوحة المشرفة الأكاديمية</h3><p>أدوات ضبط لا يراها الزوار.</p>
+        <ul><li>إخفاء أي محتوى غير مناسب فورًا</li><li>تحرير كلمة رئيس القسم</li><li>إحصاءات زيارات المعرض</li></ul></div>
+    </div>
+    <div class="band">
+      <div><h3>هل أنت مشرفة ميدانية؟</h3><p>شاركنا كلمتك عن طالبات مؤسستك — تُنشر باسمك أو باسم الجهة.</p></div>
+      <a class="btn" href="hall.html#mentors">أضف كلمتك</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ كلمة منسق التدريب الميداني ============ -->
+<section id="coordWord">
+  <div class="wrap rv">
+    <div class="eyebrow">من التنسيق الميداني</div>
+    <h2>كلمة منسق التدريب الميداني</h2>
+    <div class="lw-grid" id="coordGrid"><article class="lw soon"><div class="kind">كلمة</div><p class="wait">تُنشر الكلمة قريباً</p><div class="who"><b>د. ماجدي محفوظ</b><span>منسق التدريب الميداني بقسم العلوم الاجتماعية · جامعة قطر</span></div></article></div>
+  </div>
+</section>
+
+<!-- ============ الكلمات ============ -->
+<section id="words" hidden>
+  <div class="wrap rv">
+    <div class="eyebrow">كلمات الميدان</div>
+    <h2>ما قالته المؤسسات</h2>
+    <p class="lede">كلمات المشرفات الميدانيات كما نُشرت في المعرض — بلا تحرير ولا اختصار.</p>
+    <div class="words" id="wordGrid"><div class="ph">جارٍ التحميل…</div></div>
+    <div id="headQuote"></div>
+  </div>
+</section>
+
+<!-- ============ التواصل ============ -->
+<section id="contact" style="background:#fff">
+  <div class="wrap rv">
+    <div class="eyebrow">تواصل معنا</div>
+    <h2>شاركنا في المعرض</h2>
+    <p class="lede">للمشاركة بكلمة، أو إضافة جناح، أو دعوة المعرض إلى مؤسستك.</p>
+    <div class="contact">
+      <aside class="visitcard">
+        <span class="badge">زيارة المعرض · دقيقتان</span>
+        <h3>تجوّل في المعرض قبل أن تكتب</h3>
+        <p>افتح المعرض وشاهدي أجنحة المؤسسات وكلمات المشرفات، ثم أخبرنا كيف تودّ المشاركة.</p>
+        <a class="btn" href="book.html">المعرض الافتراضي</a>
+      </aside>
+
+      <form class="form" id="cForm">
+        <div class="f2">
+          <div class="f"><label for="cName">الاسم *</label><input id="cName" required maxlength="80" autocomplete="name"></div>
+          <div class="f"><label for="cRole">الصفة *</label><select id="cRole" required>
+            <option value="">— اختر —</option><option>طالبة</option><option>مشرفة ميدانية</option><option>عضو هيئة تدريس</option><option>زائر</option>
+          </select></div>
+        </div>
+        <div class="f2">
+          <div class="f"><label for="cMail">البريد الإلكتروني *</label><input id="cMail" type="email" required maxlength="120" autocomplete="email" dir="ltr"></div>
+          <div class="f"><label for="cOrg">المؤسسة التدريبية</label><select id="cOrg"></select></div>
+        </div>
+        <div class="f"><label for="cReason">سبب التواصل *</label><select id="cReason" required>
+          <option value="">— اختر —</option><option>المشاركة بكلمة</option><option>إضافة جناح</option><option>استفسار</option><option>دعوة لزيارة المعرض</option>
+        </select></div>
+        <div class="f"><label for="cMsg">الرسالة</label><textarea id="cMsg" maxlength="2000"></textarea></div>
+        <button class="btn" type="submit" id="cSend">إرسال</button>
+        <div class="priv">لا تُنشر بياناتك ولا تُستخدم خارج أغراض المعرض، وتصل الرسالة إلى المشرفة الأكاديمية وحدها.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>معرض إنجازات التدريب الميداني · قسم العلوم الاجتماعية · خريف ٢٠٢٦</b>قسم العلوم الاجتماعية · جامعة قطر</div>
+    <div class="sp"><a href="book.html">برنامج الخدمة الاجتماعية</a> · <a href="hall.html">برنامج علم النفس</a></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB={url:'https://dzjharsysqfchgobifdk.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6amhhcnN5c3FmY2hnb2JpZmRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxMzY4NzEsImV4cCI6MjEwMjcxMjg3MX0.73uNnmS_e1xALIRbHIMSYLMYTWYb9H7DSzteP1PKZHI'};
+const sb=window.supabase.createClient(SB.url,SB.key);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=n=>Number(n||0).toLocaleString('ar-QA');
+const ORGS=["مدرسة آمنة بنت وهب الثانوية","مدرسة خولة بنت الأزور الابتدائية","مدرسة أبي حنيفة النموذجية الابتدائية للبنين","مؤسسة الحماية والتأهيل الاجتماعي","مدرسة حطين النموذجية للبنين","مؤسسة الشفلح","مؤسسة حمد الطبية","مدرسة رقية الإعدادية","مركز نوفر","مؤسسة نماء وتمكين وريادة","مدرسة هند بنت أبي سفيان الثانوية","مدرسة النور للمكفوفين","مركز الاستشارات العائلية","مدرسة النهضة الابتدائية","مدرسة الفلاح الابتدائية","مدرسة أروى بنت عبد المطلب الثانوية","أخرى"];
+const ORG_LABEL={'نوفر':'مستشفى نوفر'};
+const orgName=o=>ORG_LABEL[o]||o||'';
+const toast=(m,err)=>{const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3600);};
+
+/* ظهور تدريجي عند التمرير */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* عدّادات */
+function countTo(el,target){
+  const t=Number(target)||0;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=num(t);return;}
+  const dur=900, t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/dur); el.textContent=num(Math.round(t*(1-Math.pow(1-k,3)))); if(k<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+
+/* تعبئة قائمة المؤسسات في النموذج */
+$('cOrg').innerHTML='<option value="">— غير محدّد —</option>'+ORGS.filter(o=>o!=='أخرى').map(o=>'<option value="'+esc(o)+'">'+esc(orgName(o))+'</option>').join('')+'<option>أخرى</option>';
+
+/* العدد الرسمي لطالبات التدريب الميداني في خريف ٢٠٢٦ (لا يُحسب من المنصة لأن بعضهن لم ترفع أنشطة بعد) */
+const STUDENTS_TOTAL=44;
+
+/* تحميل البيانات الحيّة */
+(async()=>{
+  const [statsR, boothsR, mentorsR, headR, bookR] = await Promise.allSettled([
+    sb.rpc('gallery_org_stats'), sb.rpc('gallery_list'), sb.rpc('gallery_mentors_list'), sb.rpc('gallery_head_get'), sb.rpc('book_get')
+  ]);
+  let book=null; try{ const bv = bookR.status==='fulfilled' ? bookR.value.data : null; book = typeof bv==='string' ? JSON.parse(bv) : bv; }catch(_){}
+  const stats   = statsR.status==='fulfilled' ? (statsR.value.data||[]) : [];
+  const booths  = boothsR.status==='fulfilled' ? (boothsR.value.data||[]) : [];
+  const mentors = mentorsR.status==='fulfilled' ? (mentorsR.value.data||[]) : [];
+  let head=null; try{ head = headR.status==='fulfilled' && headR.value.data ? JSON.parse(headR.value.data) : null; }catch(_){}
+
+  /* العدّادات — أرقام حقيقية */
+  const totalActs = stats.reduce((a,s)=>a+(+s.activities||0),0);
+  const totalStud = stats.reduce((a,s)=>a+(+s.students||0),0);
+  /* المؤسسات والأنشطة من المعرض الافتراضي نفسه (المنشورة فقط) */
+  countTo($('stOrgs'), book&&book.orgs ? book.orgs.filter(o=>!/^أنشطة إشراف /.test(o.org)).length : ORGS.filter(o=>o!=='أخرى').length);
+  /* عدد الأنشطة متروك فارغاً حالياً */
+  /* عدد الطالبات متروك فارغاً حالياً */
+  countTo($('stWords'), book&&book.words ? book.words.length : mentors.length);
+
+  /* الأجنحة */
+  const bg=$('boothGrid');
+  if(!booths.length){
+    bg.innerHTML='<div class="ph" style="grid-column:1/-1">لم تُنشر أجنحة بعد — ستظهر هنا فور نشر أول جناح.</div>';
+  }else{
+    const byOrg={}; stats.forEach(s=>byOrg[s.org]=s);
+    bg.innerHTML=booths.slice(0,6).map(b=>{
+      const s=byOrg[b.org]||{};
+      const chips=[['وقائي',s.preventive],['علاجي',s.curative],['تنموي',s.developmental]]
+        .filter(c=>+c[1]>0).map(c=>'<i>'+c[0]+' · '+num(c[1])+'</i>').join('');
+      return '<a class="booth" href="hall.html#booths">'
+        +(b.poster_url?'<img src="'+esc(b.poster_url)+'" alt="'+esc(orgName(b.org))+'" loading="lazy">':'')
+        +'<span class="scrim"></span><span class="tag">التدريب الميداني</span>'
+        +'<span class="bt"><span class="rule"></span>'
+        +'<h3>'+esc(orgName(b.org))+'</h3>'
+        +(b.title?'<p>'+esc(b.title)+'</p>':'')
+        +(chips?'<span class="cs">'+chips+'</span>':'')
+        +'</span></a>';
+    }).join('');
+  }
+
+  /* دليل المؤسسات */
+  const og=$('orgGrid');
+  /* أسماء المؤسسات فقط (من المعرض نفسه، المنشورة) — بلا أعداد ولا أنواع */
+  const orgNames=(book&&book.orgs&&book.orgs.length)?book.orgs.filter(o=>!o.is_demo&&o.published!==false&&!/^أنشطة إشراف /.test(o.org)).map(o=>o.org):stats.map(s=>orgName(s.org));
+  og.innerHTML = orgNames.length ? orgNames.map(n=>'<div class="org"><b>'+esc(n)+'</b></div>').join('')
+    : '<div class="ph" style="grid-column:1/-1">تُضاف المؤسسات قريباً</div>';
+
+  /* الكلمات */
+  const wg=$('wordGrid');
+  wg.innerHTML = mentors.length ? mentors.slice(0,3).map(m=>
+      '<div class="word"><p>«'+esc(m.body)+'»</p><b>'+esc(m.mentor_name)+'</b>'
+      +'<span>'+esc(m.role_title?m.role_title+' · ':'')+esc(orgName(m.org))+'</span></div>'
+    ).join('')
+    : '<div class="ph" style="grid-column:1/-1">لم تُنشر كلمات بعد — ستظهر هنا فور مشاركة المشرفات.</div>';
+
+  /* كلمتا رئيس القسم والمنسق في بداية الموقع (تظهر المنشورة فقط) */
+  try{
+    const LW=[['head','د. محمد فرج رحيل','رئيس قسم العلوم الاجتماعية'],['coord','د. ماجدي محفوظ','منسق التدريب الميداني بقسم العلوم الاجتماعية']];
+    const cardsArr=LW.map(([k,nm,rl])=>{const H=book&&book[k];if(!H||H.published===false||!(H.body||H.audio||H.video))return '<article class="lw soon"'+(k==='head'?' id="headWord"':'')+'><span class="mark" aria-hidden="true">”</span><div class="kind">كلمة</div><p class="wait">تُنشر الكلمة قريباً</p><div class="who"><b>'+nm+'</b><span>'+rl+' · جامعة قطر</span></div></article>';
+      const kind=H.video?'كلمة مصوّرة':H.audio?'كلمة صوتية':'كلمة مكتوبة';
+      let m='';
+      if(H.video)m='<video controls playsinline preload="metadata" src="'+esc(H.video)+'"'+(H.poster?' poster="'+esc(H.poster)+'"':'')+'></video>';
+      else if(H.audio)m='<audio controls preload="metadata" src="'+esc(H.audio)+'"></audio>';
+      else m='<p class="q">'+esc(H.body)+'</p>'+(H.body.length>420?'<button class="more" type="button">اقرأ الكلمة كاملة</button>':'');
+      return '<article class="lw"'+(k==='head'?' id="headWord"':'')+'><span class="mark" aria-hidden="true">”</span><div class="kind">'+kind+'</div>'+m+'<div class="who"><b>'+esc(H.name||nm)+'</b><span>'+esc(H.role||rl)+' · جامعة قطر</span></div></article>'});
+    const cards=cardsArr[0];
+    if(cards){$('lwGrid').innerHTML=cards;$('coordGrid').innerHTML=cardsArr[1];$('leadWords').hidden=false;{const hs=location.hash.slice(1);if(hs==='leadWords'||hs==='headWord'||hs==='coordWord')setTimeout(()=>{const el=$(hs);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},300)}
+      document.querySelectorAll('#lwGrid .lw,#coordGrid .lw').forEach(c=>{const q=c.querySelector('.q'),b=c.querySelector('.more');if(q&&!b)q.classList.add('open');if(b)b.onclick=()=>{q.classList.toggle('open');b.textContent=q.classList.contains('open')?'إخفاء':'اقرأ الكلمة كاملة'}})}
+  }catch(_){}
+  if(false && head && (head.text||head.name)){
+    $('headQuote').innerHTML='<div class="feature">'
+      +(head.text?'<p class="q">«'+esc(head.text)+'»</p>':'')
+      +'<b>'+esc(head.name||'رئيس القسم')+'</b>'
+      +'<span>'+esc(head.title||'قسم العلوم الاجتماعية · جامعة قطر')+'</span></div>';
+  }
+})();
+
+/* نموذج التواصل */
+$('cForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('cSend'); btn.disabled=true; const old=btn.textContent; btn.textContent='جارٍ الإرسال…';
+  try{
+    const {error}=await sb.rpc('gallery_contact_add',{
+      p_name:$('cName').value, p_role:$('cRole').value, p_email:$('cMail').value,
+      p_org:$('cOrg').value, p_reason:$('cReason').value, p_message:$('cMsg').value
+    });
+    if(error) throw error;
+    $('cForm').reset(); $('cOrg').selectedIndex=0;
+    toast('وصلت رسالتك — شكرًا لك');
+  }catch(err){
+    console.error(err);
+    toast(String(err.message||'').includes('rate_limit') ? 'عدد كبير من الرسائل — حاولي بعد قليل' : 'تعذّر الإرسال، حاولي مرة أخرى',true);
+  }
+  btn.disabled=false; btn.textContent=old;
+});
+</script>
+<script>/* hero layers: gentle parallax on scroll and pointer */
+(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const h=document.querySelector(".hero");if(!h)return;let raf=0,mx=0,my=0;
+const up=()=>{raf=0;const y=Math.min(scrollY,900);h.style.setProperty("--py",(y*.18)+"px");h.style.setProperty("--py2",(y*.32)+"px");h.style.setProperty("--mx",mx+"px");h.style.setProperty("--my",my+"px")};
+const q=()=>{if(!raf)raf=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});
+if(matchMedia("(pointer:fine)").matches)h.addEventListener("pointermove",e=>{const r=h.getBoundingClientRect();mx=((e.clientX-r.left)/r.width-.5)*-40;my=((e.clientY-r.top)/r.height-.5)*-30;q()});})();</script>
+<script>/* hw-anim: animate the head name when its card comes into view */
+(function(){const go=()=>{const c=document.getElementById("headWord");if(!c||c.dataset.hw)return;const b=c.querySelector(".who b");if(!b)return;c.dataset.hw="1";
+  const words=b.textContent.trim().split(/\s+/);b.textContent="";b.setAttribute("aria-label",words.join(" "));words.forEach((w,i)=>{const s=document.createElement("i");s.className="hwc";s.setAttribute("aria-hidden","true");s.textContent=w;s.style.animationDelay=(0.15+i*0.25)+"s";b.appendChild(s)});
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){c.classList.add("hw-in");io.disconnect()}})},{threshold:.35});io.observe(c)};
+  go();new MutationObserver(go).observe(document.getElementById("lwGrid"),{childList:true});})();</script>
+</body>
+</html>
