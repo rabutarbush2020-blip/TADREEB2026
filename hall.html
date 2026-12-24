@@ -262,6 +262,7 @@ button,input,textarea,select{font-family:inherit;font-size:inherit}
   .bk-bar .where{min-width:0;flex:1 1 100%;order:-1}
 }
 @media (prefers-reduced-motion:reduce){.bk-leaf{transition:none}.bk-l.turn{animation:none}}
+body:has(.sheet.open) #minimap{display:none}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
 /* btnHome-mobile: the way home stays clear and easy to tap on phones */
 #btnHome{background:var(--maroon);border-color:var(--maroon-2);min-height:40px}
@@ -518,7 +519,10 @@ async function loadBooths(){
 /* ================= المشهد ثلاثي الأبعاد ================= */
 const canvas=$('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputEncoding=THREE.sRGBEncoding; renderer.shadowMap.enabled=false;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputEncoding=THREE.sRGBEncoding; 
+const LITE=innerWidth<700||matchMedia('(pointer:coarse)').matches;   // الهاتف: ظلال أخف وبلا انعكاس
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false; // المشهد ثابت: تُحسب الظلال مرة واحدة
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1a1418); scene.fog=new THREE.Fog(0x1a1418,30,80);
 const camera=new THREE.PerspectiveCamera(70,1,0.1,200);
 const EYE=1.6; camera.position.set(0,EYE,7.9);
@@ -540,21 +544,59 @@ const floorTex=texCanvas(1024,1024,(g,w,h)=>{
 });
 floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;
 const col=h=>new THREE.Color(h).convertSRGBToLinear();
-const wallTex=texCanvas(512,512,(g,w,h)=>{g.fillStyle='#F3EDE4';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle='rgba(150,138,124,'+(Math.random()*.05)+')';g.fillRect(Math.random()*w,Math.random()*h,1.4,1.4);}});
+const wallTex=texCanvas(512,512,(g,w,h)=>{g.fillStyle='#E9DDCB';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle='rgba(150,138,124,'+(Math.random()*.05)+')';g.fillRect(Math.random()*w,Math.random()*h,1.4,1.4);}});
 wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping; wallTex.repeat.set(5,2);
 const wallMat=new THREE.MeshStandardMaterial({map:wallTex,color:col(0xffffff),roughness:.95});
-const floorMat=new THREE.MeshStandardMaterial({map:floorTex,roughness:.7,metalness:.05});
-const ceilMat=new THREE.MeshStandardMaterial({color:col(0x2a2226),roughness:1});
-const accentMat=new THREE.MeshStandardMaterial({color:col(0x8a1538),roughness:.6});
+const floorMat=new THREE.MeshStandardMaterial({map:floorTex,color:col(0xd9c7b0),roughness:.55,metalness:.05,transparent:!LITE,opacity:LITE?1:.80});
+const ceilMat=new THREE.MeshStandardMaterial({color:col(0x5b4d4c),roughness:1});
+const accentMat=new THREE.MeshStandardMaterial({color:col(0x7a1e3a),roughness:.55});
 const goldMat=new THREE.MeshStandardMaterial({color:col(0xc9a24d),roughness:.35,metalness:.6});
 const darkMat=new THREE.MeshStandardMaterial({color:col(0x211b1e),roughness:.5});
 const hallGroup=new THREE.Group(); scene.add(hallGroup);
+
+/* --- إضاءة متحفية: كشافات، هالات ضوء، بوسترات بارزة، انعكاس الأرضية --- */
+const softTex=(draw,w=256,h=256)=>texCanvas(w,h,draw);
+const coneTex=softTex((g,w,h)=>{ // هالة كشاف على الجدار: قوية أعلى الوسط وتتلاشى
+  g.clearRect(0,0,w,h); g.save(); g.translate(w/2,h*.16); g.scale(1,1.75);
+  const r=g.createRadialGradient(0,0,0,0,0,w*.5); r.addColorStop(0,'rgba(255,226,176,.95)'); r.addColorStop(.35,'rgba(255,218,164,.42)'); r.addColorStop(1,'rgba(255,210,150,0)');
+  g.fillStyle=r; g.fillRect(-w,-h,w*2,h*2); g.restore();
+});
+const poolTex=softTex((g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(255,224,176,.75)');r.addColorStop(.5,'rgba(255,214,160,.25)');r.addColorStop(1,'rgba(255,210,150,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
+const glareTex=softTex((g,w,h)=>{const r=g.createLinearGradient(0,0,w,h*.7);r.addColorStop(.30,'rgba(255,255,255,0)');r.addColorStop(.42,'rgba(255,255,255,.55)');r.addColorStop(.50,'rgba(255,255,255,.18)');r.addColorStop(.55,'rgba(255,255,255,.40)');r.addColorStop(.62,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
+const shadeTex=softTex((g,w,h)=>{g.clearRect(0,0,w,h);g.shadowColor='rgba(20,8,10,.9)';g.shadowBlur=34;g.shadowOffsetX=w*2;g.fillStyle='#000';g.fillRect(44-w*2,44,w-88,h-88);});
+function dropShade(g,x,y,w,h){const m=new THREE.Mesh(new THREE.PlaneGeometry(w*1.42,h*1.36),new THREE.MeshBasicMaterial({map:shadeTex,transparent:true,opacity:.55,depthWrite:false}));m.position.set(x+.05,y-.13,.008);m.userData.fx=true;g.add(m);}
+function glow(tex,w,h,op){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));m.userData.fx=true;return m;}
+/* كشاف على سكة: أسطوانة داكنة وعدسة مضيئة موجّهة نحو البوستر */
+function trackHead(x,y,z,tilt){const g=new THREE.Group();
+  const can=new THREE.Mesh(new THREE.CylinderGeometry(.075,.095,.26,18),darkMat); g.add(can);
+  const lens=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.012,18),new THREE.MeshBasicMaterial({color:0xfff0cf,toneMapped:false})); lens.position.y=-.135; g.add(lens);
+  g.position.set(x,y,z); g.rotation.x=tilt; return g;}
+/* إطار حقيقي بفتحة وحافة مشطوفة */
+function realFrame(w,h,b,depth,mat){const o=new THREE.Shape(); const W=w/2+b,H=h/2+b; o.moveTo(-W,-H);o.lineTo(W,-H);o.lineTo(W,H);o.lineTo(-W,H);o.closePath();
+  const i=new THREE.Path(); i.moveTo(-w/2,-h/2);i.lineTo(-w/2,h/2);i.lineTo(w/2,h/2);i.lineTo(w/2,-h/2);i.closePath(); o.holes.push(i);
+  return new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth,bevelEnabled:true,bevelThickness:.018,bevelSize:.018,bevelSegments:3}),mat);}
+const glares=[]; const _gv=new THREE.Vector3();
+function addGlass(g,x,y,z,w,h){const tex=glareTex.clone(); tex.needsUpdate=true; const m=glow(tex,w,h,.16); m.position.set(x,y,z); m.renderOrder=3; g.add(m); glares.push({m,tex});}
+function updateGlares(){for(const o of glares){o.m.getWorldPosition(_gv); o.tex.offset.x=Math.max(-.5,Math.min(.5,(camera.position.z-_gv.z)*.07+(yaw%1)*.02));}}
+let mirror=null;
+function finishScene(){
+  const flat=o=>o.userData.fx||o.isSprite;
+  scene.traverse(o=>{ if(!o.isMesh||flat(o))return; const basic=o.material&&o.material.isMeshBasicMaterial;
+    o.castShadow=!basic&&o.geometry.type!=='PlaneGeometry'; o.receiveShadow=!basic; });
+  if(mirror){scene.remove(mirror);mirror=null;}
+  if(!LITE){ // انعكاس: نسخة مقلوبة من القاعة تحت أرضية نصف شفافة (بلا مكتبات إضافية)
+    mirror=new THREE.Group(); const src=[hallGroup,...boothObjs.map(r=>r.g)]; scene.updateMatrixWorld(true);
+    src.forEach(g=>g.traverse(o=>{ if(!o.isMesh||o.userData.floor)return; const m=new THREE.Mesh(o.geometry,o.material); m.matrixAutoUpdate=false; m.matrix.copy(o.matrixWorld); m.renderOrder=o.renderOrder-10; mirror.add(m); }));
+    mirror.scale.y=-1; mirror.position.y=-.002; scene.add(mirror);
+  }
+  renderer.shadowMap.needsUpdate=true;
+}
 
 function buildHall(n){
   hallGroup.clear();
   const rows=Math.max(1,Math.ceil(n/2)); HALL_LEN=22+(rows-1)*BSTEP;
   const zc=ENTRY_Z-HALL_LEN/2;
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(HALL_W,HALL_LEN),floorMat); floor.rotation.x=-Math.PI/2; floor.position.set(0,0,zc); floorTex.repeat.set(HALL_W/2,HALL_LEN/2); hallGroup.add(floor);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(HALL_W,HALL_LEN),floorMat); floor.rotation.x=-Math.PI/2; floor.position.set(0,0,zc); floor.userData.floor=true; floorTex.repeat.set(HALL_W/2,HALL_LEN/2); hallGroup.add(floor);
   const ceil=new THREE.Mesh(new THREE.PlaneGeometry(HALL_W,HALL_LEN),ceilMat); ceil.rotation.x=Math.PI/2; ceil.position.set(0,4.4,zc); hallGroup.add(ceil);
   const wl=new THREE.Mesh(new THREE.PlaneGeometry(HALL_LEN,4.4),wallMat); wl.rotation.y=Math.PI/2; wl.position.set(-HALL_W/2,2.2,zc); hallGroup.add(wl);
   const wr=wl.clone(); wr.rotation.y=-Math.PI/2; wr.position.x=HALL_W/2; hallGroup.add(wr);
@@ -568,20 +610,23 @@ function buildHall(n){
     rail.position.set(sgn*(HALL_W/2-0.02),3.70,zc); hallGroup.add(rail);
   }
   // سجادة الممر
-  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(3.2,HALL_LEN-2),new THREE.MeshStandardMaterial({color:col(0x6e1230),roughness:1})); carpet.rotation.x=-Math.PI/2; carpet.position.set(0,0.01,zc); hallGroup.add(carpet);
+  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(3.2,HALL_LEN-2),new THREE.MeshStandardMaterial({color:col(0x641a31),roughness:1})); carpet.rotation.x=-Math.PI/2; carpet.position.set(0,0.01,zc); carpet.userData.floor=true; hallGroup.add(carpet);
   // كلمات المشرفات الميدانيات (عند المدخل، قبل الأجنحة)
   buildMentorWall();
   // منصة كلمة رئيس القسم (في صدر القاعة)
   buildStage(zc-HALL_LEN/2);
   // إضاءة
-  hallGroup.add(new THREE.HemisphereLight(0xfff4e6,0x3a2a30,.75));
-  const amb=new THREE.AmbientLight(0xffffff,.25); hallGroup.add(amb);
+  hallGroup.add(new THREE.HemisphereLight(0xffeedb,0x7a6052,.58));
+  const sun=new THREE.DirectionalLight(0xffe9cc,.95); sun.position.set(4.5,10,zc+7); sun.target.position.set(0,0,zc); hallGroup.add(sun,sun.target);
+  sun.castShadow=true; const sh=sun.shadow, ms=LITE?1024:2048; sh.mapSize.set(ms,ms); sh.radius=5; sh.bias=-.0006; sh.normalBias=.03;
+  const sc=sh.camera; sc.left=-HALL_W/2-1; sc.right=HALL_W/2+1; sc.top=HALL_LEN/2+3; sc.bottom=-HALL_LEN/2-3; sc.near=1; sc.far=30;
+  const amb=new THREE.AmbientLight(0xfff1e0,.10); hallGroup.add(amb);
   // إنارة مدخل المعرض
-  for(const z of[7.6,3.2,-0.8]){const p=new THREE.PointLight(0xfff0dc,.85,20,1.6);p.position.set(0,4.0,z);hallGroup.add(p);
-    const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.08,0.5),new THREE.MeshBasicMaterial({color:0xfff5e6}));lamp.position.set(0,4.35,z);hallGroup.add(lamp);
-    for(const s of[-1,1]){const wash=new THREE.PointLight(0xfff4e4,.5,7,1.5);wash.position.set(s*(HALL_W/2-1.1),3.2,z);hallGroup.add(wash);}}
-  for(let i=0;i<=rows;i++){const p=new THREE.PointLight(0xfff0dc,.9,22,1.6);p.position.set(0,4.0,BZ0+1.5-i*BSTEP);hallGroup.add(p);
-    const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.08,0.5),new THREE.MeshBasicMaterial({color:0xfff5e6}));lamp.position.copy(p.position);lamp.position.y=4.35;hallGroup.add(lamp);}
+  for(const z of[7.6,3.2,-0.8]){const p=new THREE.Object3D();p.position.set(0,4.0,z);hallGroup.add(p);
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.05,0.16),new THREE.MeshBasicMaterial({color:0xffe9c6,toneMapped:false}));lamp.position.set(0,4.35,z);hallGroup.add(lamp);
+    for(const s of[-1,1]){const w=glow(coneTex,2.6,4.2,.34);w.position.set(s*(HALL_W/2-.012),2.15,z);w.rotation.y=-s*Math.PI/2;hallGroup.add(w);}}
+  for(let i=0;i<=rows;i++){const p=new THREE.Object3D();p.position.set(0,4.0,BZ0+1.5-i*BSTEP);hallGroup.add(p);
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.05,0.16),new THREE.MeshBasicMaterial({color:0xffe9c6,toneMapped:false}));lamp.position.copy(p.position);lamp.position.y=4.35;hallGroup.add(lamp);}
   // أعمدة حبل
   for(let i=0;i<=rows*2;i++){for(const s of[-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.9,12),goldMat);post.position.set(s*2.2,.45,BZ0+1-i*(BSTEP/2));hallGroup.add(post);}}
 }
@@ -638,11 +683,11 @@ function buildStage(farZ){
   const plat=new THREE.Mesh(new THREE.BoxGeometry(10,0.4,3.6),new THREE.MeshStandardMaterial({color:col(0x3a2730),roughness:.7})); plat.position.set(0,0.2,farZ+2.2); g.add(plat);
   const trim=new THREE.Mesh(new THREE.BoxGeometry(10.1,0.06,3.7),goldMat); trim.position.set(0,0.41,farZ+2.2); g.add(trim);
   const frame=new THREE.Mesh(new THREE.BoxGeometry(6.4,3.7,0.12),darkMat); frame.position.set(0,2.35,farZ+0.4); g.add(frame);
-  const screenMat=new THREE.MeshBasicMaterial({map:stageTexture()});
+  const screenMat=new THREE.MeshBasicMaterial({map:stageTexture(),toneMapped:false});
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(6.1,3.43),screenMat); screen.position.set(0,2.35,farZ+0.47); g.add(screen);
   const podium=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.15,0.6),accentMat); podium.position.set(-3.2,0.98,farZ+3.0); g.add(podium);
   const podTop=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.06,0.7),goldMat); podTop.position.set(-3.2,1.58,farZ+3.0); g.add(podTop);
-  const spot=new THREE.PointLight(0xfff2e0,1.1,10,1.4); spot.position.set(0,3.9,farZ+3); g.add(spot);
+  const spot=new THREE.PointLight(0xffe8c8,.45,9,1.4); spot.position.set(0,3.9,farZ+3); g.add(spot);
   hallGroup.add(g);
   stage={screenMat,stand:new THREE.Vector3(0,EYE,farZ+9.5),lookAt:new THREE.Vector3(0,2.2,farZ)};
   [plat,frame,screen,podium].forEach(m=>{m.userData.stage=true;clickables.push(m);});
@@ -956,25 +1001,33 @@ function buildBooth(b,i){
   const panel=new THREE.Mesh(new THREE.BoxGeometry(6.2,3.9,0.18),new THREE.MeshStandardMaterial({color:col(0xfaf5ee),roughness:.9})); panel.position.set(0,1.95,-0.09); g.add(panel);
   const side=new THREE.Mesh(new THREE.BoxGeometry(0.18,3.9,1.2),accentMat); side.position.set(-3.1,1.95,0.5); g.add(side); const side2=side.clone(); side2.position.x=3.1; g.add(side2);
   const top=new THREE.Mesh(new THREE.BoxGeometry(6.4,0.16,1.3),accentMat); top.position.set(0,3.95,0.5); g.add(top);
-  const plate=new THREE.Mesh(new THREE.PlaneGeometry(5.5,0.7),new THREE.MeshBasicMaterial({map:t.plate})); plate.position.set(0,3.45,0.02); g.add(plate);
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(5.5,0.7),new THREE.MeshBasicMaterial({map:t.plate,toneMapped:false})); plate.position.set(0,3.45,0.02); g.add(plate);
   // البوستر (يمين الزائر = +x بعد الدوران، لكن محليًا نضعه عند x=+1.9)
-  const pf=new THREE.Mesh(new THREE.BoxGeometry(1.95,2.65,0.06),darkMat); pf.position.set(1.95,1.65,0.03); g.add(pf);
-  const posterMat=new THREE.MeshBasicMaterial({map:heroPoster(b,null)});
-  const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.8,2.5),posterMat); poster.position.set(1.95,1.65,0.07); g.add(poster);
+  dropShade(g,1.95,1.65,2.0,2.7); dropShade(g,-1.4,1.95,3.0,1.75);
+  const pf=realFrame(1.84,2.54,.075,.17,darkMat); pf.position.set(1.95,1.65,0.02); g.add(pf);
+  const lip=realFrame(1.80,2.50,.02,.03,goldMat); lip.position.set(1.95,1.65,0.085); g.add(lip);
+  const posterMat=new THREE.MeshBasicMaterial({map:heroPoster(b,null),toneMapped:false});
+  const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.8,2.5),posterMat); poster.position.set(1.95,1.65,0.075); g.add(poster); poster.userData.isPoster=true; addGlass(g,1.95,1.65,.15,1.8,2.5);
   if(b.poster_url){
     const im=new Image(); im.crossOrigin='anonymous';
     im.onload=()=>{ const tex=heroPoster(b,im); posterMat.map=tex; posterMat.needsUpdate=true; };
     im.src=b.poster_url;
   }
   // الشاشة
-  const sf=new THREE.Mesh(new THREE.BoxGeometry(3.0,1.8,0.08),darkMat); sf.position.set(-1.4,1.95,0.03); g.add(sf);
-  const screenMat=new THREE.MeshBasicMaterial({map:t.placard});
+  const sf=realFrame(2.87,1.62,.06,.11,darkMat); sf.position.set(-1.4,1.95,0.02); g.add(sf);
+  const screenMat=new THREE.MeshBasicMaterial({map:t.placard,toneMapped:false});
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(2.85,1.6),screenMat); screen.position.set(-1.4,1.95,0.08); g.add(screen);
   // المنصة + عدّاد التعليقات
   const ped=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.95,0.55),new THREE.MeshStandardMaterial({color:col(0xeee6dc),roughness:.8})); ped.position.set(0,0.475,1.7); g.add(ped);
   const badgeTex=texCanvas(256,256,g2=>drawBadge(g2,b.comments||0)); const badge=new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTex,transparent:true,depthWrite:false})); badge.scale.set(.52,.52,1); badge.visible=(b.comments||0)>0; badge.position.set(0,1.35,1.7); g.add(badge);
-  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.2),new THREE.MeshStandardMaterial({color:col(0xb08a52),roughness:1})); carpet.rotation.x=-Math.PI/2; carpet.position.set(0,0.012,1.6); g.add(carpet);
-  const spot=new THREE.PointLight(0xfff2e0,.6,7,1.5); spot.position.set(0,3.4,1.5); g.add(spot);
+  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.2),new THREE.MeshStandardMaterial({color:col(0xb08a52),roughness:1})); carpet.rotation.x=-Math.PI/2; carpet.position.set(0,0.012,1.6); carpet.userData.floor=true; g.add(carpet);
+  // كشافات البوستر واللوحة: هالة على الجدار وبقعة على الأرض
+  for(const [x,w,o] of [[1.95,3.0,.62],[-1.4,3.7,.46]]){
+    const c=glow(coneTex,w,3.7,o); c.position.set(x,1.98,.012); g.add(c);
+    const p=glow(poolTex,w*.95,2.1,.30); p.rotation.x=-Math.PI/2; p.position.set(x,.02,1.25); p.userData.floor=true; g.add(p);
+    g.add(trackHead(x,3.72,1.02,.62));
+  }
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(5.9,.035,.05),darkMat); bar.position.set(0,3.85,1.05); g.add(bar);
   // الموضع
   const sideSign=(i%2===0)?-1:1, row=Math.floor(i/2);
   const z=BZ0-row*BSTEP; g.position.set(sideSign*(HALL_W/2-0.1),0,z); g.rotation.y=-sideSign*Math.PI/2;
@@ -991,8 +1044,8 @@ function drawBadge(g,n){g.clearRect(0,0,256,256);
 function updateBadge(ref,n){ref.b.comments=n;ref.badge.visible=n>0;drawBadge(ref.badgeTex.image.getContext('2d'),n);ref.badgeTex.needsUpdate=true;}
 
 function buildAll(){
-  boothObjs.forEach(r=>{scene.remove(r.g);}); boothObjs.length=0; clickables.length=0;
-  buildHall(booths.length); booths.forEach((b,i)=>buildBooth(b,i));
+  boothObjs.forEach(r=>{scene.remove(r.g);}); boothObjs.length=0; clickables.length=0; glares.length=0;
+  buildHall(booths.length); booths.forEach((b,i)=>buildBooth(b,i)); finishScene();
   buildStops();
 }
 
@@ -1016,21 +1069,24 @@ const holdPad=(el,d)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();
 holdPad($('padUp'),1); holdPad($('padDown'),-1);
 
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
-function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(clickables,false)[0];if(!hit)return;if(hit.object.userData.stage){goToStage(true);return;}if(hit.object.userData.mentor){goToMentor(hit.object.userData.mentor.org,true);return;}goTo(hit.object.userData.booth.index,true);}
+function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(clickables,false)[0];if(!hit)return;if(hit.object.userData.stage){goToStage(true);return;}if(hit.object.userData.mentor){goToMentor(hit.object.userData.mentor.org,true);return;}goTo(hit.object.userData.booth.index,true,!!hit.object.userData.isPoster);}
 
 let walk=null; // {from,to,yawFrom,yawTo,t,dur,onDone}
-function goTo(i,openAfter){
+function goTo(i,openAfter,close){
   const ref=boothObjs[i]; if(!ref)return; curIdx=i;
   syncStop(s=>s.kind==='booth'&&s.index===i);
   const from=camera.position.clone(), to=ref.stand.clone();
   const asp=(isFinite(camera.aspect)&&camera.aspect>0)?camera.aspect:1.6;
   // الشاشات الضيقة لا تسع الجناح كاملًا (عرضه ٦ أمتار) فنقف أمام البوستر نفسه
-  const narrow=asp<0.95;
+  const narrow=asp<0.95||close;
   let target=ref.lookAt.clone(), halfW=3.3;
   if(narrow&&ref.poster){ target=ref.poster.getWorldPosition(new THREE.Vector3()); halfW=1.25; }
-  const d=Math.max(2.7,Math.min(6.2,halfW/(tanHalfV()*asp)*1.12));
+  const d=close?Math.max(2.15,Math.min(4.6,Math.max(1.72/tanHalfV(),1.05/(tanHalfV()*asp)))):Math.max(2.7,Math.min(6.2,halfW/(tanHalfV()*asp)*1.12));
   to.x=Math.sign(ref.stand.x)*(HALL_W/2-d);
   to.z=target.z;
+  // اللوحة الجانبية تغطي يسار الشاشة: نزيح الوقفة ليبقى البوستر ظاهرًا بجانبها
+  const shW=(close&&openAfter&&innerWidth>=900)?Math.min(sheet.offsetWidth||420,innerWidth*.5):0;
+  const shift=shW/innerWidth*d*tanHalfV()*asp; if(shift) target.z=to.z+=Math.sign(ref.stand.x)*-shift;
   const dir=target.clone().sub(to); const yawTo=Math.atan2(-dir.x,-dir.z);
   let dy=yawTo-yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy));
   const dist=from.distanceTo(to);
@@ -1129,7 +1185,7 @@ function animate(){
     const sm=1-Math.pow(0.0015,dt);
     yaw+=(yawT-yaw)*sm; pitch+=(pitchT-pitch)*sm;
   }
-  camera.rotation.set(0,0,0,'YXZ'); camera.rotation.y=yaw; camera.rotation.x=pitch;
+  camera.rotation.set(0,0,0,'YXZ'); camera.rotation.y=yaw; camera.rotation.x=pitch; updateGlares();
   if(mmMe&&(++mmTick%6===0)){const p=mmPct(camera.position.x,camera.position.z);mmMe.style.left=p.mx+'%';mmMe.style.top=p.my+'%';}
   // إيقاف الفيديو البعيد
   // الكتاب يغطي الشاشة كلها: لا داعي لرسم القاعة خلفه (يخفّف الحمل ويمنع التعليق على آيفون)
@@ -1423,7 +1479,7 @@ function deviceId(){
   if(!d){ d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); store.set('galDev',d); }
   return d;
 }
-async function pingVisit(){ try{ if(new URLSearchParams(location.search).get('me')==='1'){ store.set('galMe','1'); await sb.rpc('gallery_visit_forget',{p_dev:deviceId()}); } if(store.get('galMe')==='1') return; const u=navigator.userAgent||''; const kind=(/iPad|Tablet/i.test(u)||(/Android/i.test(u)&&!/Mobile/i.test(u)))?'tablet':(/Mobi|iPhone|iPod|Android/i.test(u)?'phone':'computer'); await sb.rpc('gallery_visit_ping',{p_dev:deviceId(),p_kind:kind}); }catch(_){} }
+async function pingVisit(){ try{ if(/^(localhost|127\.)/.test(location.hostname)) return;  if(new URLSearchParams(location.search).get('me')==='1'){ store.set('galMe','1'); await sb.rpc('gallery_visit_forget',{p_dev:deviceId()}); } if(store.get('galMe')==='1') return; const u=navigator.userAgent||''; const kind=(/iPad|Tablet/i.test(u)||(/Android/i.test(u)&&!/Mobile/i.test(u)))?'tablet':(/Mobi|iPhone|iPod|Android/i.test(u)?'phone':'computer'); await sb.rpc('gallery_visit_ping',{p_dev:deviceId(),p_kind:kind}); }catch(_){} }
 
 const fmtDay=d=>new Date(d+'T00:00:00').toLocaleDateString('ar-QA',{weekday:'short',day:'numeric',month:'short'});
 const num=n=>Number(n||0).toLocaleString('ar-QA');

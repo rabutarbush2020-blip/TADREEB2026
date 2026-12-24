@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <style>
 :root{
   --maroon:#7E1532; --maroon-2:#9E2543; --gold:#B8933F; --gold-soft:#E4D5B0;
@@ -225,6 +226,14 @@ footer .sp{margin-inline-start:auto}
 @media (prefers-reduced-motion:reduce){#headWord .who b i.hwc{opacity:1;transform:none;filter:none;animation:none!important}#headWord .who b::before{display:none}#headWord .who b::after{width:100%;transition:none}}
 /* ios-no-zoom: iPhone Safari zooms into fields under 16px */
 @supports (-webkit-touch-callout:none){input,textarea,select{font-size:16px!important}}
+
+/* ===== المشاهد ثلاثية الأبعاد ===== */
+#h3d canvas{display:block;width:100%;height:100%}
+#h3d{display:none}#h3d.on{display:block}
+@media(min-width:900px){#h3d{position:absolute;left:0;top:-30px;width:47%;height:470px}.hero h1,.hero p:not(.x),.hero .cta{max-width:50%}}
+@media(max-width:899px){#h3d{height:300px;margin:22px -8px 0}}
+#h3d canvas{touch-action:pan-y}
+a.org{display:block;color:inherit;text-decoration:none;transition:border-color .18s,background .18s}a.org:hover,a.org:focus-visible{background:#fff;border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -243,6 +252,7 @@ footer .sp{margin-inline-start:auto}
       <a class="btn line" href="hall.html">برنامج علم النفس</a>
       <a class="hw-link" id="btnHeadWord" href="#headWord">كلمة رئيس قسم العلوم الاجتماعية</a>
     </div>
+    <div id="h3d" aria-hidden="true"></div>
     <div class="stats">
       <div class="s"><b id="stOrgs">—</b><span>مؤسسة تدريبية</span></div>
       <div class="s"><b id="stStudents">—</b><span>طالبة متدرِّبة</span></div>
@@ -454,6 +464,7 @@ const STUDENTS_TOTAL=44;
 
 /* تحميل البيانات الحيّة */
 (async()=>{
+  if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));
   const [statsR, boothsR, mentorsR, headR, bookR] = await Promise.allSettled([
     sb.rpc('gallery_org_stats'), sb.rpc('gallery_list'), sb.rpc('gallery_mentors_list'), sb.rpc('gallery_head_get'), sb.rpc('book_get')
   ]);
@@ -497,7 +508,7 @@ const STUDENTS_TOTAL=44;
   const og=$('orgGrid');
   /* أسماء المؤسسات فقط (من المعرض نفسه، المنشورة) — بلا أعداد ولا أنواع */
   const orgNames=(book&&book.orgs&&book.orgs.length)?book.orgs.filter(o=>!o.is_demo&&o.published!==false&&!/^أنشطة إشراف /.test(o.org)).map(o=>o.org):stats.map(s=>orgName(s.org));
-  og.innerHTML = orgNames.length ? orgNames.map(n=>'<div class="org"><b>'+esc(n)+'</b></div>').join('')
+  og.innerHTML = orgNames.length ? orgNames.map(n=>'<a class="org" href="book.html?o='+orgCode(n)+'"><b>'+esc(n)+'</b></a>').join('')
     : '<div class="ph" style="grid-column:1/-1">تُضاف المؤسسات قريباً</div>';
 
   /* الكلمات */
@@ -548,6 +559,75 @@ $('cForm').addEventListener('submit',async e=>{
   }
   btn.disabled=false; btn.textContent=old;
 });
+</script>
+<script>
+/* ===== البوابة: مجسّما الكتاب والقاعة ===== */
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function orgCode(t){let h=2166136261;for(const c of unescape(encodeURIComponent(t))){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+function mk3d(box,fov){
+  const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2));
+  r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+  box.prepend(r.domElement);const scene=new T.Scene(),cam=new T.PerspectiveCamera(fov,1,.1,100);
+  const o={T,r,scene,cam,vis:false,dirty:true,tick:null,fit:null};
+  const size=()=>{const w=box.clientWidth||1,h=box.clientHeight||1;r.setSize(w,h,false);cam.aspect=w/h;o.fit&&o.fit(w/h);cam.updateProjectionMatrix();o.dirty=true};
+  new ResizeObserver(size).observe(box);
+  new IntersectionObserver(e=>{o.vis=e[0].isIntersecting;o.dirty=true}).observe(box);
+  (function loop(t){requestAnimationFrame(loop);if(!o.vis)return;const moving=o.tick&&o.tick(t||0);if(moving||o.dirty){r.render(scene,cam);o.after&&o.after();o.dirty=false}})();
+  o.size=size;return o;
+}
+const L3=h=>new THREE.Color(h).convertSRGBToLinear();
+function tex3(w,h,draw,r){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=r.capabilities.getMaxAnisotropy();return t}
+
+/* --- الهيرو --- */
+async function hero3d(){
+  const box=$('h3d');if(!box||typeof THREE==='undefined')return;
+  try{await Promise.race([Promise.all([document.fonts.load('700 60px "Noto Kufi Arabic"','معرض'),document.fonts.load('500 30px "Noto Kufi Arabic"','معرض'),document.fonts.load('400 30px "IBM Plex Sans Arabic"','خريف')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  let o;try{o=mk3d(box,30)}catch(e){box.remove();return}
+  const T=THREE,{scene,cam,r}=o;box.classList.add('on');
+  scene.add(new T.HemisphereLight(0xffeedd,0x3a1020,.55));
+  const key=new T.DirectionalLight(0xffe4bd,1.25);key.position.set(-3,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=5;key.shadow.bias=-.0008;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4});scene.add(key);
+  const M=(c,ro,me)=>new T.MeshStandardMaterial({color:L3(c),roughness:ro,metalness:me||0});
+  const mar=M(0x7d2f49,.5),gold=M(0xc9a24d,.3,.6),paper=M(0xefe5d3,.9),dark=M(0x2a1118,.7),wall=M(0xe6d8c3,.9);
+  const add=(g,geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m};
+  const root=new T.Group();scene.add(root);
+  /* الكتاب */
+  const cover=tex3(700,980,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#932a4c');gr.addColorStop(1,'#6d1230');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.strokeStyle='#D9BC74';g.lineWidth=5;g.strokeRect(46,46,w-92,h-92);g.lineWidth=2;g.strokeRect(62,62,w-124,h-124);
+    g.direction='rtl';g.textAlign='center';g.fillStyle='#EBD59B';g.font='700 66px "Noto Kufi Arabic"';g.fillText('معرض إنجازات',w/2,400);g.fillText('التدريب الميداني',w/2,500);
+    g.fillRect(w/2-60,560,120,4);g.font='500 38px "Noto Kufi Arabic"';g.fillText('الخدمة الاجتماعية',w/2,650);g.font='400 34px "IBM Plex Sans Arabic"';g.fillText('خريف ٢٠٢٦',w/2,h-130)},r);
+  const book=new T.Group();book.userData={href:'book.html'};
+  const cm=new T.MeshStandardMaterial({map:cover,roughness:.42});
+  add(book,new T.BoxGeometry(1.5,2.1,.05),[mar,mar,mar,mar,cm,mar],0,0,.16);add(book,new T.BoxGeometry(1.5,2.1,.05),mar,0,0,-.16);
+  add(book,new T.BoxGeometry(1.42,2.0,.27),paper,-.03,0,0);add(book,new T.BoxGeometry(.05,2.1,.37),mar,.75,0,0);
+  book.position.set(1.28,1.17,.25);book.rotation.set(-.10,-.42,0);root.add(book);
+  /* مدخل القاعة */
+  const gate=new T.Group();gate.userData={href:'hall.html'};
+  add(gate,new T.BoxGeometry(.3,2.3,1.5),mar,-.95,1.15,0);add(gate,new T.BoxGeometry(.3,2.3,1.5),mar,.95,1.15,0);add(gate,new T.BoxGeometry(2.3,.36,1.56),mar,0,2.42,0);
+  add(gate,new T.BoxGeometry(2.36,.05,1.62),gold,0,2.63,0);add(gate,new T.BoxGeometry(1.6,2.24,.06),wall,0,1.12,-.72);
+  const sign=tex3(900,130,(g,w,h)=>{g.fillStyle='#7a1838';g.fillRect(0,0,w,h);g.direction='rtl';g.textAlign='center';g.fillStyle='#F1DDA6';g.font='700 72px "Noto Kufi Arabic"';g.fillText('قاعة علم النفس',w/2,90)},r);
+  const sg=new T.Mesh(new T.PlaneGeometry(2.0,.29),new T.MeshBasicMaterial({map:sign,toneMapped:false}));sg.position.set(0,2.42,.79);gate.add(sg);
+  add(gate,new T.BoxGeometry(.66,.92,.06),dark,0,1.28,-.67);add(gate,new T.PlaneGeometry(.56,.82),new T.MeshStandardMaterial({color:L3(0xb8933f),roughness:.5}),0,1.28,-.635);
+  for(const s of[-1,1]){const p=add(gate,new T.BoxGeometry(.05,.7,.5),dark,s*.78,1.28,0);p.castShadow=false;}
+  const glow=new T.PointLight(0xffdca0,1.1,3.2,1.6);glow.position.set(0,1.95,-.1);gate.add(glow);
+  add(gate,new T.BoxGeometry(.8,.02,2.3),M(0x7d2f49,1),0,.02,.45);
+  gate.position.set(-1.25,0,-.35);gate.rotation.y=.30;root.add(gate);
+  /* القاعدة */
+  const pl=add(root,new T.CylinderGeometry(2.75,2.85,.16,72),M(0x3b121f,.45,.1),0,-.08,0);pl.castShadow=false;
+  const rim=add(root,new T.TorusGeometry(2.77,.022,10,120),gold,0,.0,0);rim.rotation.x=Math.PI/2;rim.castShadow=false;
+  o.fit=a=>{const d=Math.max(8.2,12.6/Math.max(.55,a));cam.position.set(0,2.6,d);cam.lookAt(0,1.12,0)};o.size();
+  /* حركة ونقر */
+  let tx=0,ty=0,hov=null;const ray=new T.Raycaster(),v=new T.Vector2();
+  const at=e=>{const b=r.domElement.getBoundingClientRect();v.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(v,cam);const h=ray.intersectObjects([book,gate],true)[0];if(!h)return null;let n=h.object;while(n&&!n.userData.href)n=n.parent;return n};
+  document.querySelector('.hero').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;tx=(e.clientX/innerWidth-.3)*.55;ty=(e.clientY/innerHeight-.5)*.10;o.dirty=true});
+  r.domElement.addEventListener('pointermove',e=>{hov=at(e);r.domElement.style.cursor=hov?'pointer':'';box.dataset.h=hov===book?'b':hov===gate?'g':'';o.dirty=true});
+  r.domElement.addEventListener('pointerleave',()=>{hov=null;box.dataset.h='';o.dirty=true});
+  r.domElement.addEventListener('click',e=>{const n=at(e);if(n)location.href=n.userData.href});
+  o.tick=t=>{const k=calm?1:.07,sw=calm?0:Math.sin(t*.0005)*.10;root.rotation.y+=((calm?0:tx+sw)-root.rotation.y)*k;root.rotation.x+=((calm?0:ty)-root.rotation.x)*k;
+    for(const n of[book,gate]){const s=n===hov?1.07:1;n.scale.setScalar(n.scale.x+(s-n.scale.x)*(calm?1:.14))}
+    book.position.y=1.17+(calm?0:Math.sin(t*.0011)*.03)+(hov===book?.06:0);return !calm};
+}
+
+addEventListener('DOMContentLoaded',hero3d);
 </script>
 <script>/* hero layers: gentle parallax on scroll and pointer */
 (function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const h=document.querySelector(".hero");if(!h)return;let raf=0,mx=0,my=0;

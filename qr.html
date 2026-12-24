@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>رموز QR للمؤسسات · معرض إنجازات التدريب الميداني</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500&family=Noto+Kufi+Arabic:wght@600&display=swap">
+<style>body{margin:0;background:#F7F3EC;color:#2B2226;font:400 16px/1.7 "IBM Plex Sans Arabic",sans-serif}main{width:min(1080px,100% - 40px);margin:36px auto}h1{font:600 28px/1.5 "Noto Kufi Arabic";margin:0}header{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:26px}header p{margin:4px 0 0;color:#6A5F63}
+button{border:0;border-radius:8px;background:#7E1532;color:#fff;padding:11px 22px;font:500 15px "IBM Plex Sans Arabic";cursor:pointer}.c button{background:none;color:#7E1532;padding:4px;font-size:14px;text-decoration:underline}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.c{background:#fff;border:1px solid #E0D7CB;border-radius:4px;padding:20px;text-align:center;break-inside:avoid}.c svg{width:160px;height:160px;display:block;margin:0 auto 12px}.c b{display:block;font:600 15px/1.6 "Noto Kufi Arabic";min-height:48px}.c small{color:#6A5F63;display:block}
+@media print{button,header p{display:none}body{background:#fff}.g{grid-template-columns:repeat(3,1fr)}}</style></head><body><main><header><div><h1>رموز QR للمؤسسات التدريبية</h1><p>كل رمز يفتح صفحة المؤسسة في المعرض مباشرة.</p></div><button onclick="print()">طباعة كل الرموز</button></header><div class="g" id="g">جارٍ التحميل…</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const BASE='https://social.assessment.work/book.html?o=';
+const SB={url:'https://dzjharsysqfchgobifdk.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6amhhcnN5c3FmY2hnb2JpZmRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxMzY4NzEsImV4cCI6MjEwMjcxMjg3MX0.73uNnmS_e1xALIRbHIMSYLMYTWYb9H7DSzteP1PKZHI'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function orgCode(t){let h=2166136261;for(const c of unescape(encodeURIComponent(t))){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+(async()=>{const g=document.getElementById('g');try{
+  const r=await fetch(SB.url+'/rest/v1/rpc/book_get',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw 0;let d=await r.json();if(typeof d==='string')d=JSON.parse(d);
+  g.innerHTML='';d.orgs.forEach(o=>{const u=BASE+orgCode(o.org),q=qrcode(0,'M');q.addData(u);q.make();const c=document.createElement('div');c.className='c';c.innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})+'<b>'+esc(o.org)+'</b><small>معرض إنجازات التدريب الميداني</small><button>نسخ الرابط</button>';
+    c.querySelector('button').onclick=e=>{navigator.clipboard.writeText(u).then(()=>{e.target.textContent='تم النسخ'},()=>prompt('الرابط',u))};g.append(c)});
+}catch(e){g.textContent='تعذّر التحميل. أعد فتح الصفحة.'}})();
+</script></body></html>

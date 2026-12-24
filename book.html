@@ -109,7 +109,7 @@ button,input,textarea,select{font:inherit}
 #intro .kick{margin:0 0 6px;color:var(--g);font:700 15px "Noto Kufi Arabic";letter-spacing:.3px}
 .cta{background:var(--g);color:#1d140f;border:0;border-radius:999px;padding:13px 30px;font:700 15px "Noto Kufi Arabic";cursor:pointer;box-shadow:0 8px 30px rgba(184,147,63,.35)}
 .cta:hover,.cta:focus-visible{background:#c9a44e;outline:none}
-#intro.hide{opacity:0;pointer-events:none}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
 #loader{position:fixed;inset:0;display:grid;place-items:center;background:var(--desk);color:#e9dfcf;z-index:50;transition:opacity .5s}
 #loader .bx{text-align:center}
 #loader .bk{width:64px;height:46px;margin:0 auto 18px;border:2px solid var(--g);border-radius:3px 3px 6px 6px;position:relative}
@@ -154,6 +154,7 @@ button,input,textarea,select{font:inherit}
 #toc li button.cur{background:rgba(184,147,63,.16)}
 #toc li b{font:600 14.5px "Noto Kufi Arabic";flex:1}
 #toc li small{color:var(--mu)}
+.find{padding:12px 16px 8px;border-bottom:1px solid var(--line);display:grid;gap:9px}.find input,.find select{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:10px 12px;font:400 15px "IBM Plex Sans Arabic"}.fk{display:flex;gap:6px;flex-wrap:wrap}.fk button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 11px;font:500 13px "IBM Plex Sans Arabic";cursor:pointer}.fk button[aria-pressed=true]{background:#7E1532;border-color:#7E1532;color:#fff}.find p{margin:0;color:var(--mu);font-size:13px}.find p:empty{display:none}#toc [hidden]{display:none}#findList li button{align-items:flex-start}#findList li b{display:block}#findList li span{flex:1;min-width:0}#findList li img,#findList .ni{width:54px;height:54px;object-fit:cover;border-radius:6px;flex:none;background:#EADFCF}#findList li small{display:block;line-height:1.6}
 #toc footer{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
 #toc footer button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer;color:var(--mu)}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:none}#scrim.on{display:block}
@@ -221,12 +222,13 @@ img,video{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
   <a class="tb" href="index.html#headWord" aria-label="كلمة رئيس قسم العلوم الاجتماعية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 5.5v8a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V16H5.5A2.5 2.5 0 0 1 3 13.5v-8A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5z"/></svg><span class="hide-s">كلمة رئيس قسم العلوم الاجتماعية</span></a>
   <a class="tb" href="hall.html" aria-label="برنامج علم النفس"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6"/></svg><span class="hide-s">القاعة</span></a>
   <div class="brand">معرض إنجازات التدريب الميداني<small>قسم العلوم الاجتماعية · برنامج الخدمة الاجتماعية · خريف ٢٠٢٦</small></div>
-  <button class="tb" id="btnToc" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الفهرس</button>
+  <button class="tb" id="btnFind" aria-label="بحث في الأنشطة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="hide-s">بحث</span></button>
+  <button class="tb" id="btnToc" aria-label="الفهرس" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="hide-s">الفهرس</span></button>
   <button class="tb" id="btnMusic" aria-pressed="false" aria-label="تشغيل الموسيقى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path id="musOff" d="M3 3l18 18"/></svg><span class="hide-s" id="musTxt">الموسيقى</span></button>
   <button class="tb" id="btnMode" aria-pressed="false"><span id="modeTxt">عرض مبسّط</span></button>
 </header>
 
-<div id="intro"><p class="kick">قسم العلوم الاجتماعية · جامعة قطر</p><h1>معرض إنجازات التدريب الميداني</h1><p>برنامج الخدمة الاجتماعية · خريف ٢٠٢٦</p><button class="cta" id="btnOpen">المعرض الافتراضي</button></div>
+<div id="intro"><button class="cta" id="btnOpen">المعرض الافتراضي</button></div>
 
 <nav class="nav" aria-label="التنقل بين الصفحات">
   <button class="rb" id="btnPrev" aria-label="الصفحة السابقة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -237,7 +239,8 @@ img,video{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 <div id="scrim"></div>
 <aside id="toc" aria-label="فهرس المعرض" aria-hidden="true">
   <header><h2>فهرس المعرض</h2><button class="x" data-close="toc" aria-label="إغلاق">×</button></header>
-  <ol id="tocList"></ol>
+  <div class="find"><input id="fq" type="search" placeholder="ابحث باسم المؤسسة أو النشاط" aria-label="بحث في المعرض" autocomplete="off"><div class="fk" id="fk" role="group" aria-label="نوع النشاط"></div><select id="fo" aria-label="المؤسسة"></select><p id="fn" role="status"></p></div>
+  <ol id="tocList"></ol><ol id="findList" hidden></ol>
   <footer><button id="btnMentorAny" hidden>للأخصائيات: إضافة كلمة مكتوبة</button><button id="btnAdmin" hidden>لوحة التحكم</button></footer>
 </aside>
 
@@ -652,7 +655,7 @@ function updateBook(){
 function camPose(kind){
   const T=THREE,cam=three.camera,f=cam.fov*Math.PI/180,asp=cam.aspect,H=innerHeight||1;
   let tgt,wReq,hReq,phi,yaw=0;
-  if(kind==='intro'){tgt=new T.Vector3(-CW/2,0,.12);wReq=CW*1.9;hReq=CH*1.5;phi=48*Math.PI/180;yaw=.38}
+  if(kind==='intro'){tgt=new T.Vector3(-CW/2,0,CH*.30);wReq=CW*1.9;hReq=CH*1.72;phi=48*Math.PI/180;yaw=.38}
   else if(mobile()){const s=st.focus==='R'?1:-1;tgt=new T.Vector3(s*PW*.5,0,.02);wReq=PW*1.05;hReq=PH*1.05;phi=74*Math.PI/180}
   else{tgt=new T.Vector3(0,0,.03);wReq=PW*2+.2;hReq=PH+.1;phi=63*Math.PI/180}
   const usable=1-140/H;
@@ -799,11 +802,36 @@ function afterChange(moving){
   document.querySelectorAll('#tocList button').forEach(b=>{const p=+b.dataset.page;b.classList.toggle('cur',b.dataset.org?!!(cur&&cur.org===b.dataset.org):spreadOfPage(p)===k)});
 }
 function buildToc(){
-  let h='<li><button data-page="0"><b>كلمة رئيس القسم</b><small>'+AR(1)+'</small></button></li><li><button data-page="1"><b>كلمة منسق التدريب الميداني</b><small>'+AR(2)+'</small></button></li><li><button data-page="2"><b>فهرس المؤسسات</b><small>'+AR(3)+'</small></button></li>';
+  let h='<li><button data-page="0"><b>فهرس المؤسسات</b><small>'+AR(1)+'</small></button></li>';
   (DATA.orgs||[]).filter(o=>ORG_START[o.org]!=null).forEach(o=>{h+='<li><button data-page="'+ORG_START[o.org]+'" data-org="'+esc(o.org)+'"><b>'+esc(o.org)+'</b><small>'+AR(ORG_START[o.org]+1)+'</small></button></li>'});
   h+='<li><button data-page="'+(PAGES.length-1)+'"><b>الخاتمة</b><small>'+AR(PAGES.length)+'</small></button></li>';
   $('#tocList').innerHTML=h;
 }
+/* ===== search & filter ===== */
+const nrm=t=>String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+const find={k:''};
+function buildFind(){
+  const acts=DATA.activities||[],kinds=[...new Set(acts.map(a=>a.kind).filter(Boolean))];
+  $('#fk').innerHTML=['',...kinds].map(k=>'<button type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===find.k)+'">'+esc(k?k.replace(/^نشاط /,''):'الكل')+'</button>').join('');
+  $('#fo').innerHTML='<option value="">كل المؤسسات</option>'+(DATA.orgs||[]).filter(o=>acts.some(a=>a.org===o.org)).map(o=>'<option value="'+esc(o.org)+'">'+esc(orgName(o.org))+'</option>').join('');
+  $('#fk').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;find.k=b.dataset.k;$('#fk').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));runFind()};
+  $('#fq').oninput=runFind;$('#fo').onchange=runFind;
+  $('#findList').onclick=e=>{const b=e.target.closest('button');if(!b)return;openToc(false);
+    if(b.dataset.org){goOrg(b.dataset.org);return}
+    const id=b.dataset.id,p=PAGES.findIndex(x=>x.t==='gallery'&&x.items.some(a=>String(a.id)===id));if(p>=0)goPage(p);setTimeout(()=>openActivity(id),1500)};
+}
+function runFind(){
+  const q=nrm($('#fq').value).trim(),org=$('#fo').value,on=!!(q||org||find.k),words=q.split(/\s+/).filter(Boolean);
+  $('#tocList').hidden=on;$('#findList').hidden=!on;if(!on){$('#fn').textContent='';return}
+  const hit=t=>{const n=nrm(t);return words.every(w=>n.includes(w))};
+  const orgs=(!find.k&&!org&&q)?(DATA.orgs||[]).filter(o=>hit(o.org)&&ORG_START[o.org]!=null):[];
+  const acts=(DATA.activities||[]).filter(a=>(!find.k||a.kind===find.k)&&(!org||a.org===org)&&hit(a.title+' '+a.org+' '+(a.kind||'')));
+  $('#fn').textContent=orgs.length+acts.length?'النتائج: '+AR(orgs.length+acts.length):'لا نتائج. جرّب كلمة أقصر أو اختر «الكل».';
+  $('#findList').innerHTML=orgs.map(o=>'<li><button data-org="'+esc(o.org)+'"><span><b>'+esc(orgName(o.org))+'</b><small>مؤسسة</small></span></button></li>').join('')
+    +acts.map(a=>'<li><button data-id="'+a.id+'">'+(firstImage(a)?'<img alt="" loading="lazy" src="'+esc(srcURL(firstImage(a)))+'">':'<i class="ni"></i>')+'<span><b>'+esc(a.title)+'</b><small>'+esc(orgName(a.org))+' · '+esc(a.kind||'')+'</small></span></button></li>').join('');
+}
+/* short fixed code per institution, for QR links (?o=code): stays valid when page numbers change */
+function orgCode(t){let h=2166136261;for(const c of unescape(encodeURIComponent(t))){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 function openToc(on){$('#toc').classList.toggle('on',on);$('#scrim').classList.toggle('on',on);$('#toc').setAttribute('aria-hidden',on?'false':'true');$('#btnToc').setAttribute('aria-expanded',on);if(on)setTimeout(()=>{const c=$('#tocList .cur')||$('#tocList button');c&&c.focus()},50)}
 let lastFocus=null;
 function openOv(id){lastFocus=document.activeElement;$('#'+id).classList.add('on');setTimeout(()=>{const x=$('#'+id+' .x');x&&x.focus()},30)}
@@ -1290,6 +1318,7 @@ document.addEventListener('dragstart',e=>{if(e.target.closest('img,video'))e.pre
 $('#btnOpen').onclick=()=>goSpread(1);
 $('#btnToc').onclick=()=>openToc(!$('#toc').classList.contains('on'));
 $('#scrim').onclick=()=>openToc(false);
+$('#btnFind').onclick=()=>{openToc(true);setTimeout(()=>$('#fq').focus(),80)};
 $('#tocList').onclick=e=>{const b=e.target.closest('[data-page]');if(!b)return;openToc(false);goPage(+b.dataset.page)};
 $('#btnMentorAny').onclick=()=>{openToc(false);openMentor(null)};
 $('#btnAdmin').onclick=()=>{openToc(false);openAdmin()};
@@ -1334,11 +1363,12 @@ async function reload(){
   try{await Promise.race([Promise.all(['700 30px "Noto Kufi Arabic"','600 16px "Noto Kufi Arabic"','400 16px "IBM Plex Sans Arabic"','500 16px "IBM Plex Sans Arabic"','600 16px "IBM Plex Sans Arabic"','400 19px Amiri','700 60px Amiri','400 30px "Aref Ruqaa"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3500))])}catch(e){}
   ld('جلب المواد المعتمدة للنشر');
   try{DATA=await rpc('book_get')}catch(e){ld('تعذّر الاتصال بالخادم. أعد تحميل الصفحة.');return}
-  buildPages();buildToc();
+  buildPages();buildToc();buildFind();
   ld('تجهيز المشهد');
   const q=new URLSearchParams(location.search);
   three=(q.get('simple')==='1'||typeof THREE==='undefined')?null:initThree();
   const hm=/s=(\d+)(?:&f=([RL]))?/.exec(location.hash);
+  {const oc=q.get('o'),o=oc&&(DATA.orgs||[]).find(o=>orgCode(o.org)===oc);if(o&&ORG_START[o.org]!=null&&!hm){const p=ORG_START[o.org],k=spreadOfPage(p);st.turned=k;st.focus=p===2*k-2?'R':'L';$('#intro').style.transition='none'}}
   if(hm){st.turned=clamp(+hm[1],0,L+1);st.focus=hm[2]||'R'}
   if(three){rebuildBook();camTo('intro',0);initDrag();requestAnimationFrame(loop)}
   // 3D always; the flat view is only an automatic fallback when the device cannot draw 3D
@@ -1369,7 +1399,7 @@ async function reload(){
 function devKind(){const u=navigator.userAgent||'';if(/iPad|Tablet/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Android/i.test(u)&&!/Mobile/i.test(u)))return'tablet';
   if(/Mobi|iPhone|iPod|Android/i.test(u))return'phone';return'computer'}
 /* ===== visit counter: random device id only, no personal data. ?me=1 marks this device as the owner's and erases its past visits ===== */
-async function visitPing(){
+async function visitPing(){if(/^(localhost|127\.)/.test(location.hostname))return;
   try{
     let d=localStorage.getItem('galDev');
     if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('galDev',d)}
